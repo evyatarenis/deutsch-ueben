@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deutsche Zahlen hören</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap">
+<style>
+:root{--bg:#eef3f6;--fg:#14232e;--muted:#566874;--card:#fff;--line:#d3dee5;--accent:#1f5fbf;--on:#fff;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--fg:#eef3ea;--muted:#9bb0a4;--card:#16251f;--line:#2a3d34;--accent:#a8dfae;--on:#0f1a17;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a17;--fg:#eef3ea;--muted:#9bb0a4;--card:#16251f;--line:#2a3d34;--accent:#a8dfae;--on:#0f1a17;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font:800 1.4rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 4px}
+p.sub{margin:0 0 18px;color:var(--muted)}
+.stage{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px 16px;text-align:center}
+#big{font:800 min(30vw,150px)/1 "Bricolage Grotesque",system-ui,sans-serif;color:var(--accent);min-height:1.05em}
+#hint{min-height:1.6em;color:var(--muted);font-size:1.05rem}
+#status{margin-top:6px;font-size:.9rem;color:var(--muted);min-height:1.4em}
+.row{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);padding:10px 16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.go{flex:1;background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700;font-size:1.1rem;padding:14px}
+.opts{display:grid;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+label{display:flex;gap:10px;align-items:center}
+input[type=range]{flex:1}
+select{font:inherit;max-width:100%;padding:6px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+h2{font:800 1.05rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:24px 0 4px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+#grid button{padding:8px 0;font-weight:800;font-size:1.3rem}
+.warn{color:#b3261e;font-weight:600}
+#big{display:block;width:100%;background:none;border:0;padding:0;cursor:pointer;color:var(--accent)}
+.stage.ok{border-color:var(--ok)}.stage.bad{border-color:var(--bad)}
+:root{--ok:#2e9d62;--bad:#d6453a}
+#bar{height:6px;border-radius:3px;background:var(--accent);width:0;margin-top:14px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+#sum{font-weight:700}#errs{margin:8px 0 0;padding-left:20px}#errs li{margin:2px 0}
+button.reset{margin-top:22px;width:100%;border-color:var(--bad);color:var(--bad)}
+#grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}#grid button{font-size:1.05rem;padding:10px 0;min-height:44px;min-width:0;overflow:hidden}
+@media (max-width:480px){#grid{gap:3px}#grid button{font-size:.8rem;border-width:1px}}
+@media (orientation:landscape) and (max-height:600px){main{max-width:none;padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Deutsche Zahlen von 0 bis 100</h1>
+  <p class="sub">Du hörst eine Zahl und tippst unten auf deine Antwort, bevor die Zeit abläuft.</p>
+  <p class="sub">Während des Spiels zählt dein Tipp. Tippst du auf das Fragezeichen, wird aufgelöst und es zählt als Fehler. Ohne Spiel kannst du unten Zahlen anhören.</p>
+
+  <div class="stage" id="stage" aria-live="polite">
+    <button id="big" aria-label="Auflösen">?</button>
+    <div id="hint">Drücke Start und höre zu.</div>
+    <div id="status"></div>
+    <div id="bar"></div>
+  </div>
+
+  <div class="row">
+    <button class="go" id="start">Start</button>
+    <button id="again">Nochmal hören</button>
+  </div>
+
+  <h2>Deine Antwort</h2>
+  <div id="grid"></div>
+
+  <h2>Dein Stand</h2>
+  <div class="panel">
+    <div id="sum"></div>
+    <ul id="errs"></ul>
+  </div>
+
+  <h2>Einstellungen</h2>
+  <div class="opts">
+    <label>Zeit pro Zahl: <input type="range" id="pause" min="1" max="10" step="0.5" value="5"> <b id="pv">5 s</b></label>
+    <label>Bereich: <select id="rng"><option value="10">0 bis 10</option><option value="20">0 bis 20</option><option value="100" selected>0 bis 100</option></select></label>
+    <label id="vrow" hidden>Stimme: <select id="voice"></select></label>
+  </div>
+
+  <button class="reset" id="reset">Alles zurücksetzen</button>
+  <p class="sub" style="margin-top:20px;font-size:.85rem">Die Zahlen spricht die deutsche Stimme deines Browsers. Dein Stand bleibt in diesem Browser gespeichert.</p>
+</main>
+
+<script>
+const ONES=["null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn"];
+const TENS=["zwanzig","dreißig","vierzig","fünfzig","sechzig","siebzig","achtzig","neunzig"];
+function de(n){
+  if(n<20)return ONES[n];
+  if(n===100)return"hundert";
+  const t=Math.floor(n/10),u=n%10;
+  return u===0?TENS[t-2]:(u===1?"ein":ONES[u])+"und"+TENS[t-2];
+}
+const NUMS=Array.from({length:101},(_,n)=>[String(n),de(n)]);
+const $=id=>document.getElementById(id);
+const KEY="de-num-v1",synth=window.speechSynthesis;
+let voice=null,token=0,running=false,open=false,bag=[],cur=null,round=0,done=0,pool=[],timer=0,armed=0;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.per){if(!Array.isArray(s.order))s.order=Object.keys(s.per).filter(k=>s.per[k].w>0);return s}}catch(e){}return{right:0,wrong:0,per:{},order:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load();
+const pauseMs=()=>+$("pause").value*1000;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildPool(){pool=NUMS.filter(l=>+l[0]<=+$("rng").value);bag=[];done=0;renderGrid()}
+function renderGrid(){const g=$("grid");g.innerHTML="";pool.forEach(l=>{const b=document.createElement("button");b.textContent=l[0];b.onclick=()=>pick(l);g.appendChild(b)})}
+function pickVoices(){
+  if(!synth)return;
+  const good=v=>/natural|neural|online|premium|enhanced|google/i.test(v.name)?1:0;
+  const vs=synth.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("de")).sort((a,b)=>good(b)-good(a));
+  const sel=$("voice");sel.innerHTML="";
+  vs.forEach((v,i)=>{const o=document.createElement("option");o.value=i;o.textContent=v.name+" ("+v.lang+")";sel.appendChild(o)});
+  voice=vs[0]||null;$("vrow").hidden=vs.length<2;sel.onchange=()=>{voice=vs[+sel.value]};
+}
+function say(l,cb){
+  let fin=false;const f=()=>{if(!fin){fin=true;cb&&cb()}};
+  if(!synth){f();return}
+  synth.cancel();
+  const u=new SpeechSynthesisUtterance(l[1]);u.lang="de-DE";u.rate=.85;if(voice)u.voice=voice;
+  u.onend=f;u.onerror=f;synth.speak(u);
+}
+function show(l,hint){$("big").textContent=l;$("hint").textContent=hint}
+function info(l){return"„"+l[1]+"“"}
+function barReset(){const b=$("bar");b.style.transition="none";b.style.width="0"}
+function arm(){
+  clearTimeout(timer);const b=$("bar");
+  b.style.transition="none";b.style.width="100%";void b.offsetWidth;
+  b.style.transition="width "+pauseMs()+"ms linear";b.style.width="0";
+  timer=setTimeout(()=>resolve(null),pauseMs());
+}
+function next(){
+  const t=token;
+  if(!bag.length){bag=shuffle(pool);round++;done=0}
+  cur=bag.pop();done++;open=true;
+  $("stage").className="stage";barReset();
+  show("?","Welche Zahl ist das? Tippe unten auf deine Antwort.");
+  $("status").textContent="Runde "+round+" · "+done+" von "+pool.length;
+  say(cur,()=>{if(t===token&&open)arm()});
+}
+function record(l,ch,ok){
+  const p=S.per[l]||(S.per[l]={r:0,w:0,conf:{},none:0});
+  if(ok){S.right++;p.r++}
+  else{S.wrong++;p.w++;if(!S.order.includes(l))S.order.push(l);if(ch&&ch!=="skip")p.conf[ch]=(p.conf[ch]||0)+1;else p.none++}
+  save();renderStats();
+}
+function resolve(choice){
+  if(!running||!open)return;
+  open=false;clearTimeout(timer);token++;const t=token;if(synth)synth.cancel();barReset();
+  const ok=choice===cur[0];
+  record(cur[0],choice,ok);
+  $("stage").className="stage "+(ok?"ok":"bad");
+  const why=ok?"Richtig!":choice===null?"Zeit abgelaufen.":choice==="skip"?"Aufgelöst.":"Du hast "+choice+" gewählt.";
+  show(cur[0],why+" "+info(cur));
+  setTimeout(()=>{if(t===token&&running)next()},ok?900:1600);
+}
+function pick(l){if(running){resolve(l[0]);return}cur=l;show(l[0],info(l));say(l)}
+function renderStats(){
+  const n=S.right+S.wrong;
+  $("sum").textContent=n?"Richtig "+S.right+" · Falsch "+S.wrong+" · "+Math.round(100*S.right/n)+" % richtig":"Noch keine Antworten.";
+  const rows=S.order.filter(k=>S.per[k]&&S.per[k].w>0).map(k=>[k,S.per[k]]);
+  $("errs").innerHTML=rows.length?rows.map(([k,p])=>{
+    const c=Object.entries(p.conf).sort((a,b)=>b[1]-a[1]).map(([x,m])=>x+(m>1?" ("+m+"×)":"")).join(", ");
+    const parts=[];if(c)parts.push("verwechselt mit "+c);if(p.none)parts.push(p.none+"× keine Antwort");
+    return"<li><b>"+k+"</b> "+p.w+" von "+(p.w+p.r)+" falsch"+(parts.length?" – "+parts.join("; "):"")+"</li>";
+  }).join(""):(n?"<li>Keine Fehler bisher.</li>":"");
+}
+function start(){running=true;token++;round=0;bag=[];$("start").textContent="Stopp";next()}
+function stop(){
+  running=false;open=false;token++;clearTimeout(timer);barReset();if(synth)synth.cancel();
+  $("start").textContent="Start";$("stage").className="stage";
+  show("?","Drücke Start und höre zu.");$("status").textContent="";
+}
+function disarm(){clearTimeout(armed);armed=0;$("reset").textContent="Alles zurücksetzen"}
+$("start").onclick=()=>running?stop():start();
+$("again").onclick=()=>{
+  if(!cur)return;
+  if(running&&open){const t=token;clearTimeout(timer);barReset();say(cur,()=>{if(t===token&&open)arm()})}
+  else say(cur);
+};
+$("big").onclick=()=>resolve("skip");
+$("pause").oninput=e=>{$("pv").textContent=(+e.target.value).toString().replace(".",",")+" s"};
+$("rng").onchange=()=>{buildPool();if(running){stop();start()}};
+$("reset").onclick=()=>{
+  if(!armed){$("reset").textContent="Wirklich alles löschen? Nochmal tippen";armed=setTimeout(disarm,4000);return}
+  disarm();stop();S={right:0,wrong:0,per:{},order:[]};save();
+  $("pause").value=5;$("pv").textContent="5 s";$("rng").value="100";
+  cur=null;round=0;buildPool();renderStats();$("status").textContent="Alles zurückgesetzt.";
+};
+if(synth){pickVoices();synth.onvoiceschanged=pickVoices}
+buildPool();renderStats();
+</script>
+</body>
+</html>
