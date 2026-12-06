@@ -49,11 +49,22 @@ button.reset{margin-top:22px;width:100%;border-color:var(--bad);color:var(--bad)
 button:disabled{opacity:.45;cursor:default}
 button.good{background:var(--ok);border-color:var(--ok);color:#fff}button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
 [hidden]{display:none!important}
+#tabs button{flex:1}#tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.trow{display:grid;grid-template-columns:5.5em 1fr auto auto;gap:6px 8px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.trow.ok{border-color:var(--ok)}.trow.bad{border-color:var(--bad)}.trow.live{border-color:var(--accent)}
+.tl{color:var(--muted)}.tf{font-size:1.15rem;font-weight:800;overflow-wrap:anywhere}
+.trow button{padding:8px 12px;font-size:1.1rem}
+.tr{grid-column:1/-1;font-size:.95rem;color:var(--muted);min-height:1.2em}
 </style>
 </head>
 <body>
 <main>
   <h1>Deutsch sprechen: Verben</h1>
+  <div class="row" id="tabs">
+    <button class="on" id="tabD">Zufällig üben</button>
+    <button id="tabT">Tabelle üben</button>
+  </div>
+  <div id="drill">
   <p class="sub">Du siehst ein Pronomen und ein Verb. Sag laut einen kurzen Satz, bevor die Zeit abläuft. Dann zeigt die Seite die richtige Form und einen Beispielsatz. Mit Mikrofon hört die Seite zu und prüft deinen Satz. Ohne Mikrofon sagst du selbst ehrlich, ob er richtig war.</p>
 
   <div class="stage" id="stage" aria-live="polite">
@@ -94,6 +105,18 @@ button.good{background:var(--ok);border-color:var(--ok);color:#fff}button.bad{ba
 
   <button class="reset" id="reset">Alles zurücksetzen</button>
   <p class="sub" style="margin-top:20px;font-size:.85rem">Alle 78 Kombinationen kommen pro Runde einmal dran. Dein Stand bleibt in diesem Browser gespeichert.</p>
+  </div>
+
+  <div id="tbl" hidden>
+    <p class="sub">Wähle ein Verb. Zu jeder Zeile gibt es 🔊 zum Anhören und 🎤 zum Aufnehmen und Prüfen. Sag die Zeile laut, zum Beispiel „ich lade ein“. Die Aufnahme geht an den Spracherkennungsdienst deines Browsers.</p>
+    <div class="row">
+      <button id="tprev" aria-label="Voriges Verb">‹</button>
+      <select id="tv" style="flex:1;font-size:1.1rem;padding:10px" aria-label="Verb"></select>
+      <button id="tnext" aria-label="Nächstes Verb">›</button>
+    </div>
+    <div id="trows"></div>
+    <p class="sub" id="tnote"></p>
+  </div>
 </main>
 
 <script>
@@ -242,6 +265,64 @@ $("reset").onclick=()=>{
   disarm();stop();S={right:0,wrong:0,per:{},order:[]};save();
   $("pause").value=10;$("pv").textContent="10 s";cur=null;round=0;renderStats();$("status").textContent="Alles zurückgesetzt.";
 };
+const TROW=[["ich",["ich"]],["du",["du"]],["er/es/sie",["er","es","sie"]],["wir",["wir"]],["ihr",["ihr"]],["sie/Sie",["sie"]]];
+let tv=0,trec=null;const tres={};
+function tcheck(i,v,alts){
+  const need=V[v][2][i].replace(/ß/g,"ss"),part=V[v][1],prs=TROW[i][1];
+  return alts.some(t=>{const w=norm(t),k=w.indexOf(need);return k>=0&&prs.some(x=>{const j=w.indexOf(x);return j>=0&&j<k})&&(!part||w.indexOf(part,k+1)>=0)});
+}
+function tstop(){if(trec){const o=trec;trec=null;o.onresult=o.onend=o.onerror=null;try{o.abort()}catch(e){}}document.querySelectorAll(".trow.live").forEach(x=>x.classList.remove("live"))}
+function tshow(d,s){d.classList.remove("ok","bad");d.classList.add(s.ok?"ok":"bad");d.children[4].textContent=(s.ok?"Richtig! ":"Nicht ganz. ")+"Du hast gesagt: „"+s.heard+"“"}
+function trecord(i,d){
+  if(!SR)return;tstop();
+  const v=tv,key=v+"|"+i,out=d.children[4];
+  const r=trec=new SR();r.lang="de-DE";r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
+  d.classList.remove("ok","bad");d.classList.add("live");out.textContent="🎤 Sprich jetzt …";
+  r.onresult=e=>{
+    const rs=Array.from(e.results);
+    const alts=[0,1,2].map(k=>rs.map(x=>(x[k]||x[0]).transcript).join(" ").trim()).filter(Boolean);
+    if(!alts.length)return;
+    if(rs.some(x=>x.isFinal)){
+      const s=tres[key]={ok:tcheck(i,v,alts),heard:alts[0]};
+      d.classList.remove("live");tshow(d,s);trec=null;
+    }else out.textContent="🎤 „"+alts[0]+"“";
+  };
+  r.onerror=e=>{
+    d.classList.remove("live");trec=null;
+    out.textContent=e.error==="no-speech"?"Nichts gehört. Tippe noch einmal auf 🎤.":["not-allowed","service-not-allowed"].includes(e.error)?"Mikrofon nicht erlaubt.":"Spracherkennung nicht verfügbar ("+e.error+").";
+  };
+  r.onend=()=>{if(trec===r){trec=null;d.classList.remove("live");if(out.textContent.startsWith("🎤"))out.textContent="Nichts erkannt. Tippe noch einmal auf 🎤."}};
+  try{r.start()}catch(e){out.textContent="Aufnahme konnte nicht starten."}
+}
+function renderTable(){
+  const v=tv,box=$("trows");$("tv").value=v;box.innerHTML="";
+  TROW.forEach((r,i)=>{
+    const f=V[v][2][i]+(V[v][1]?" "+V[v][1]:"");
+    const d=document.createElement("div");d.className="trow";
+    d.innerHTML='<div class="tl"></div><div class="tf"></div><button aria-label="Anhören">🔊</button><button aria-label="Aufnehmen und prüfen">🎤</button><div class="tr"></div>';
+    d.children[0].textContent=r[0];d.children[1].textContent=f;
+    d.children[2].onclick=()=>hear(r[1][0]+" "+f);
+    d.children[3].onclick=()=>trecord(i,d);
+    if(!SR)d.children[3].disabled=true;
+    const s=tres[v+"|"+i];if(s)tshow(d,s);
+    box.appendChild(d);
+  });
+  $("tnote").textContent=SR?"":"Dein Browser unterstützt keine Spracherkennung (am besten Chrome oder Safari). Du kannst die Formen nur anhören.";
+}
+function setVerb(n){tv=(n+V.length)%V.length;tstop();renderTable()}
+function mode(t){
+  if(t&&running)stop();
+  tstop();
+  $("drill").hidden=t;$("tbl").hidden=!t;
+  $("tabD").classList.toggle("on",!t);$("tabT").classList.toggle("on",t);
+  if(t)renderTable();
+}
+V.forEach((x,i)=>{const o=document.createElement("option");o.value=i;o.textContent=x[0];$("tv").appendChild(o)});
+$("tv").onchange=()=>setVerb(+$("tv").value);
+$("tprev").onclick=()=>setVerb(tv-1);
+$("tnext").onclick=()=>setVerb(tv+1);
+$("tabD").onclick=()=>mode(false);
+$("tabT").onclick=()=>mode(true);
 if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
 if(SR)$("mic").checked=true;
 if(!SR){$("mic").checked=false;$("mic").disabled=true;$("micnote").textContent="Dein Browser unterstützt keine Spracherkennung (am besten Chrome oder Safari). Du prüfst dich selbst."}
