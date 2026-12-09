@@ -58,11 +58,17 @@ button.good{background:var(--ok);border-color:var(--ok);color:#fff}button.bad{ba
 #pr{font:700 .95rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
 #vb{font-size:1.6rem;line-height:1.3;margin-top:8px}
 #form{font-size:1.25rem;font-weight:800}
+.crow{grid-template-columns:1fr auto auto}.crow .tf{font-size:1.05rem}
 </style>
 </head>
 <body>
 <main>
   <h1>Deutsch sprechen: Einkaufen</h1>
+  <div class="row" id="tabs">
+    <button class="on" id="tabD">Zufällig üben</button>
+    <button id="tabT">Tabelle üben</button>
+  </div>
+  <div id="drill">
   <p class="sub">Du bekommst eine Aufgabe, zum Beispiel „Bestell: 1 kg Kartoffeln“. Sag laut einen kurzen Satz, bevor die Zeit abläuft. Mit Mikrofon hört die Seite zu und prüft deinen Satz. Ohne Mikrofon sagst du selbst ehrlich, ob er richtig war. Wörter aus Kapitel 6: Einkaufen, Preise, Mengen und Zahlen.</p>
 
   <div class="stage" id="stage" aria-live="polite">
@@ -104,6 +110,14 @@ button.good{background:var(--ok);border-color:var(--ok);color:#fff}button.bad{ba
 
   <button class="reset" id="reset">Alles zurücksetzen</button>
   <p class="sub" style="margin-top:20px;font-size:.85rem">Jede Aufgabe kommt pro Runde einmal dran. Dein Stand bleibt in diesem Browser gespeichert.</p>
+  </div>
+
+  <div id="tbl" hidden>
+    <p class="sub">Wähle ein Thema. Zu jeder Zeile gibt es 🔊 zum Anhören und 🎤 zum Aufnehmen und Prüfen. Sag den Satz laut nach. Die wichtigen Wörter zählen, du musst nicht jedes Wort genau sagen. Die Aufnahme geht an den Spracherkennungsdienst deines Browsers.</p>
+    <div class="row"><select id="tcat" style="flex:1;font-size:1.1rem;padding:10px" aria-label="Thema"></select></div>
+    <div id="trows"></div>
+    <p class="sub" id="tnote"></p>
+  </div>
 </main>
 
 <script>
@@ -268,8 +282,60 @@ $("reset").onclick=()=>{
   if(!armed){$("reset").textContent="Wirklich alles löschen? Nochmal tippen";armed=setTimeout(disarm,4000);return}
   disarm();stop();S={right:0,wrong:0,per:{},order:[]};save();last=null;
   $("pause").value=15;$("pv").textContent="15 s";$("cat").value="*";$("mic").checked=!!SR;
-  cur=null;round=0;bag=[];renderStats();$("status").textContent="Alles zurückgesetzt.";
+  cur=null;round=0;bag=[];for(const k in tres)delete tres[k];renderStats();$("status").textContent="Alles zurückgesetzt.";
 };
+let trec=null;const tres={};
+function tstop(){if(trec){const o=trec;trec=null;o.onresult=o.onend=o.onerror=null;try{o.abort()}catch(e){}}document.querySelectorAll(".trow.live").forEach(x=>x.classList.remove("live"))}
+function tshow(d,s){d.classList.remove("ok","bad");d.classList.add(s.ok?"ok":"bad");d.children[3].textContent=(s.ok?"Richtig! ":"Nicht ganz. ")+"Du hast gesagt: „"+s.heard+"“"}
+function trecord(i,d){
+  if(!SR)return;tstop();
+  const c=DECK[i],out=d.children[3];
+  const r=trec=new SR();r.lang="de-DE";r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
+  d.classList.remove("ok","bad");d.classList.add("live");out.textContent="🎤 Sprich jetzt …";
+  r.onresult=e=>{
+    const rs=Array.from(e.results);
+    const alts=[0,1,2].map(k=>rs.map(x=>(x[k]||x[0]).transcript).join(" ").trim()).filter(Boolean);
+    if(!alts.length)return;
+    if(rs.some(x=>x.isFinal)){
+      const ok=alts.some(t=>{const w=norm(t);return c.g.every(gr=>gr.some(x=>w.includes(x)))});
+      const s=tres[i]={ok,heard:alts[0]};
+      d.classList.remove("live");tshow(d,s);trec=null;
+    }else out.textContent="🎤 „"+alts[0]+"“";
+  };
+  r.onerror=e=>{
+    d.classList.remove("live");trec=null;
+    out.textContent=e.error==="no-speech"?"Nichts gehört. Tippe noch einmal auf 🎤.":["not-allowed","service-not-allowed"].includes(e.error)?"Mikrofon nicht erlaubt.":"Spracherkennung nicht verfügbar ("+e.error+").";
+  };
+  r.onend=()=>{if(trec===r){trec=null;d.classList.remove("live");if(out.textContent.startsWith("🎤"))out.textContent="Nichts erkannt. Tippe noch einmal auf 🎤."}};
+  try{r.start()}catch(e){out.textContent="Aufnahme konnte nicht starten."}
+}
+function renderTable(){
+  const box=$("trows"),cat=$("tcat").value;box.innerHTML="";
+  DECK.forEach((c,i)=>{
+    if(c.cat!==cat)return;
+    const d=document.createElement("div");d.className="trow crow";
+    d.innerHTML='<div class="tf"></div><button aria-label="Anhören">🔊</button><button aria-label="Aufnehmen und prüfen">🎤</button><div class="tr"></div>';
+    d.children[0].textContent=c.m;
+    const t=document.createElement("div");t.style.cssText="font-weight:400;font-size:.9rem;color:var(--muted)";t.textContent=c.task;d.children[0].appendChild(t);
+    d.children[1].onclick=()=>hear(c.m);
+    d.children[2].onclick=()=>trecord(i,d);
+    if(!SR)d.children[2].disabled=true;
+    if(tres[i])tshow(d,tres[i]);
+    box.appendChild(d);
+  });
+  $("tnote").textContent=SR?"":"Dein Browser unterstützt keine Spracherkennung (am besten Chrome oder Safari). Du kannst die Sätze nur anhören.";
+}
+function mode(t){
+  if(t&&running)stop();
+  tstop();
+  $("drill").hidden=t;$("tbl").hidden=!t;
+  $("tabD").classList.toggle("on",!t);$("tabT").classList.toggle("on",t);
+  if(t)renderTable();
+}
+["Bestellen","Fragen","Preise","Dialog","Zahlen","Artikel"].forEach(x=>{const o=document.createElement("option");o.textContent=x;$("tcat").appendChild(o)});
+$("tcat").onchange=()=>{tstop();renderTable()};
+$("tabD").onclick=()=>mode(false);
+$("tabT").onclick=()=>mode(true);
 if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
 if(SR)$("mic").checked=true;
 if(!SR){$("mic").checked=false;$("mic").disabled=true;$("micnote").textContent="Dein Browser unterstützt keine Spracherkennung (am besten Chrome oder Safari). Du prüfst dich selbst."}
