@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deutsch sprechen: Einkaufen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap">
+<style>
+:root{--bg:#eef3f6;--fg:#14232e;--muted:#566874;--card:#fff;--line:#d3dee5;--accent:#1f5fbf;--on:#fff;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--fg:#eef3ea;--muted:#9bb0a4;--card:#16251f;--line:#2a3d34;--accent:#a8dfae;--on:#0f1a17;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a17;--fg:#eef3ea;--muted:#9bb0a4;--card:#16251f;--line:#2a3d34;--accent:#a8dfae;--on:#0f1a17;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font:800 1.4rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 4px}
+p.sub{margin:0 0 18px;color:var(--muted)}
+.stage{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px 16px;text-align:center}
+#big{font:800 min(30vw,150px)/1 "Bricolage Grotesque",system-ui,sans-serif;color:var(--accent);min-height:1.05em}
+#hint{min-height:1.6em;color:var(--muted);font-size:1.05rem}
+#status{margin-top:6px;font-size:.9rem;color:var(--muted);min-height:1.4em}
+.row{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);padding:10px 16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.go{flex:1;background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700;font-size:1.1rem;padding:14px}
+.opts{display:grid;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+label{display:flex;gap:10px;align-items:center}
+input[type=range]{flex:1}
+select{font:inherit;max-width:100%;padding:6px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+h2{font:800 1.05rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:24px 0 4px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+#grid button{padding:8px 0;font-weight:800;font-size:1.3rem}
+.warn{color:#b3261e;font-weight:600}
+#big{display:block;width:100%;background:none;border:0;padding:0;cursor:pointer;color:var(--accent)}
+.stage.ok{border-color:var(--ok)}.stage.bad{border-color:var(--bad)}
+:root{--ok:#2e9d62;--bad:#d6453a}
+#bar{height:6px;border-radius:3px;background:var(--accent);width:0;margin-top:14px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+#sum{font-weight:700}#errs{margin:8px 0 0;padding-left:20px}#errs li{margin:2px 0}
+button.reset{margin-top:22px;width:100%;border-color:var(--bad);color:var(--bad)}
+#grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}#grid button{font-size:1.05rem;padding:10px 0;min-height:44px;min-width:0;overflow:hidden}
+@media (max-width:480px){#grid{gap:3px}#grid button{font-size:.8rem;border-width:1px}}
+@media (orientation:landscape) and (max-height:600px){main{max-width:none;padding-left:12px;padding-right:12px}}
+#pr{font:800 min(26vw,120px)/1.1 "Bricolage Grotesque",system-ui,sans-serif;color:var(--accent)}
+#vb{font-size:1.9rem;font-weight:800;margin-top:4px;overflow-wrap:anywhere}
+#ans{margin-top:14px;padding-top:12px;border-top:2px dashed var(--line)}
+#form{font-size:1.3rem;font-weight:800}#sent{font-size:1.15rem;color:var(--muted);margin-top:2px}
+button:disabled{opacity:.45;cursor:default}
+button.good{background:var(--ok);border-color:var(--ok);color:#fff}button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+[hidden]{display:none!important}
+#tabs button{flex:1}#tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.trow{display:grid;grid-template-columns:5.5em 1fr auto auto;gap:6px 8px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.trow.ok{border-color:var(--ok)}.trow.bad{border-color:var(--bad)}.trow.live{border-color:var(--accent)}
+.tl{color:var(--muted)}.tf{font-size:1.15rem;font-weight:800;overflow-wrap:anywhere}
+.trow button{padding:8px 12px;font-size:1.1rem}
+.tr{grid-column:1/-1;font-size:.95rem;color:var(--muted);min-height:1.2em}
+#pr{font:700 .95rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+#vb{font-size:1.6rem;line-height:1.3;margin-top:8px}
+#form{font-size:1.25rem;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+  <h1>Deutsch sprechen: Einkaufen</h1>
+  <p class="sub">Du bekommst eine Aufgabe, zum Beispiel „Bestell: 1 kg Kartoffeln“. Sag laut einen kurzen Satz, bevor die Zeit abläuft. Mit Mikrofon hört die Seite zu und prüft deinen Satz. Ohne Mikrofon sagst du selbst ehrlich, ob er richtig war. Wörter aus Kapitel 6: Einkaufen, Preise, Mengen und Zahlen.</p>
+
+  <div class="stage" id="stage" aria-live="polite">
+    <div id="pr">?</div>
+    <div id="vb">Drücke Start.</div>
+    <div id="heard" style="min-height:1.4em;margin-top:10px;font-size:1.1rem"></div>
+    <div id="status"></div>
+    <div id="ans" hidden><div id="form"></div></div>
+    <div id="bar"></div>
+  </div>
+
+  <div class="row">
+    <button class="go" id="start">Start</button>
+    <button id="show" disabled>Lösung zeigen</button>
+    <button id="hear" disabled>Anhören</button>
+  </div>
+  <div class="row" id="rate" hidden>
+    <button class="go good" id="yes">Richtig</button>
+    <button class="go bad" id="no">Falsch</button>
+  </div>
+  <div class="row" id="mrate" hidden>
+    <button class="go" id="cont">Weiter</button>
+    <button id="flip">Anders werten</button>
+  </div>
+
+  <h2>Dein Stand</h2>
+  <div class="panel">
+    <div id="sum"></div>
+    <ul id="errs"></ul>
+  </div>
+
+  <h2>Einstellungen</h2>
+  <div class="opts">
+    <label>Zeit pro Satz: <input type="range" id="pause" min="5" max="40" step="1" value="15"> <b id="pv">15 s</b></label>
+    <label>Thema: <select id="cat"><option value="*">Alle Themen</option><option>Bestellen</option><option>Fragen</option><option>Preise</option><option>Dialog</option><option>Zahlen</option><option>Artikel</option></select></label>
+    <label><input type="checkbox" id="mic" autocomplete="off" checked> Mit Mikrofon prüfen</label>
+    <small id="micnote" style="color:var(--muted)">Dein Browser schickt die Aufnahme an seinen Spracherkennungsdienst. Die Seite selbst speichert nichts. Wenn du die Datei direkt von der Festplatte öffnest, fragt Chrome oft immer wieder nach der Erlaubnis. Auf einer Webadresse klappt es besser.</small>
+  </div>
+
+  <button class="reset" id="reset">Alles zurücksetzen</button>
+  <p class="sub" style="margin-top:20px;font-size:.85rem">Jede Aufgabe kommt pro Runde einmal dran. Dein Stand bleibt in diesem Browser gespeichert.</p>
+</main>
+
+<script>
+const ONES=["null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn"];
+const TENS=["zwanzig","dreißig","vierzig","fünfzig","sechzig","siebzig","achtzig","neunzig"];
+function de(n){
+  if(n<20)return ONES[n];
+  if(n===1000)return"eintausend";
+  if(n>=100){const h=Math.floor(n/100),r=n%100;return(h===1?"ein":ONES[h])+"hundert"+(r?de(r):"")}
+  const t=Math.floor(n/10),u=n%10;
+  return u?(u===1?"ein":ONES[u])+"und"+TENS[t-2]:TENS[t-2];
+}
+const nz=s=>s.toLowerCase().replace(/ß/g,"ss");
+const R={ein:1};for(let n=0;n<=1000;n++)R[de(n)]=n;
+const NG=n=>{const g=[String(n),de(n)];if(n===1)g.push("ein");if(n>=100&&n<200)g.push(de(n).slice(3));if(n===1000)g.push("tausend");return g.map(nz)};
+function parse(m){
+  const g=[];
+  const text=m.replace(/\*([^*]+)\*/g,(_,s)=>{
+    const alts=s.split("|"),set=new Set();
+    alts.forEach(a=>{set.add(nz(a));const n=R[a.toLowerCase()];if(n!==undefined)NG(n).forEach(x=>set.add(x))});
+    g.push([...set]);return alts[0];
+  });
+  return{text,g};
+}
+const DECK=[];
+const add=(cat,task,m,g)=>{const p=g?{text:m,g}:parse(m);DECK.push({cat,task,m:p.text,g:p.g})};
+const kw=p=>p.split(" ").map(w=>"*"+w+"*").join(" ");
+[["1 kg Kartoffeln","ein Kilo Kartoffeln"],["1 kg Karotten","ein Kilo Karotten"],["½ kg Tomaten","ein halbes Kilo Tomaten"],["5 Zwiebeln","fünf Zwiebeln"],["3 Paprika","drei Paprika"],["1 l Milch","einen Liter Milch"],["1 l Orangensaft","einen Liter Orangensaft"],["1 Flasche Wasser","eine Flasche Wasser"],["1 Kiste Wasser","eine Kiste Wasser"],["1 Dose Bohnen","eine Dose Bohnen"],["1 Glas Marmelade","ein Glas Marmelade"],["1 Packung Spaghetti","eine Packung Spaghetti"],["1 Packung Reis","eine Packung Reis"],["10 Eier","zehn Eier"],["10 dag Käse","zehn Deka Käse"],["20 dag Schinken","zwanzig Deka Schinken"],["500 g Pilze","fünfhundert Gramm Pilze"],["3 Zitronen","drei Zitronen"]]
+ .forEach(([x,p])=>add("Bestellen","Bestell: "+x,"Ich *hätte|hatte|brauche|nehme|möchte* gern "+kw(p)+"."));
+[["kosten","die Spaghetti"],["kosten","die Karotten"],["kosten","die Tomaten"],["kosten","die Zwiebeln"],["kosten","die Pilze"],["kosten","die Eier"],["kosten","die Zitronen"],["kosten","die Bohnen"],["kostet","die Milch"],["kostet","der Orangensaft"],["kostet","die Marmelade"],["kostet","der Reis"],["kostet","der Käse"],["kostet","der Schinken"]]
+ .forEach(([v,np])=>add("Fragen","Frag nach dem Preis: "+np,"*Was* *"+v+"* "+kw(np)+"?"));
+[["Packung Spaghetti: 8,30 €","Eine *Packung* *Spaghetti* *kostet* *acht* *Euro* *dreißig*."],["Dose Bohnen: 0,50 €","Eine *Dose* *Bohnen* *kostet* *fünfzig* *Cent*."],["Tomaten, 1 kg: 5,80 €","Das *Kilo* *Tomaten* *kostet* *fünf* *Euro* *achtzig*."],["Kartoffeln, 1 kg: 1,40 €","Das *Kilo* *Kartoffeln* *kostet* *ein* *Euro* *vierzig*."],["Zwiebeln, 1 kg: 1,80 €","Das *Kilo* *Zwiebeln* *kostet* *ein* *Euro* *achtzig*."],["Pilze, 1 kg: 12,80 €","Das *Kilo* *Pilze* *kostet* *zwölf* *Euro* *achtzig*."],["Karotten, 1 kg: 2,50 €","Das *Kilo* *Karotten* *kostet* *zwei* *Euro* *fünfzig*."],["Paprika, 1 kg: 7,90 €","Das *Kilo* *Paprika* *kostet* *sieben* *Euro* *neunzig*."],["3,99 € das Kilo","Das *Kilo* *kostet* *drei* *Euro* *neunundneunzig*."]]
+ .forEach(([x,m])=>add("Preise","Sag den Preis: "+x,m));
+[["Du bist Verkäufer. Begrüße den Kunden und frag, was er möchte.","Guten Tag, *was* *hätten|hatten* *Sie* *gern*?"],["Du bist Verkäufer. Frag, ob der Kunde noch etwas möchte.","*Noch* *etwas*?"],["Du bist Verkäufer. Frag, ob das alles ist.","*Ist* *das* *alles*?"],["Du bist Verkäufer. Sag den Gesamtpreis: 3,40 €.","Das *macht* *drei* *Euro* *vierzig*."],["Du bist Verkäufer. Du hast Käse.","Ja, *wir* *haben* *Käse*."],["Du bist Verkäufer. Heute hast du keinen Fisch.","Nein, *heute* *leider* *nicht*."],["Du bist Verkäufer. Verabschiede dich.","*Auf* *Wiedersehen*."],["Du bist Kunde. Frag, ob der Verkäufer Käse hat.","*Haben* *Sie* *Käse*?"],["Du bist Kunde. Du brauchst noch Salat.","Ja, ich *brauche* *noch* *Salat*."],["Du bist Kunde. Sag, dass das alles ist.","Nein, danke. *Das* *ist* *alles*."],["Du bist Kunde. Du nimmst die Zwiebeln.","Ich *nehme* die *Zwiebeln*."],["Du bist Kunde. Der Preis ist niedrig.","Das *ist* aber *billig*."],["Du bist Kunde. Der Preis ist hoch. Du bist überrascht.","Was? *So* *teuer*?"],["Dein Kühlschrank ist leer. Sag: Butter und Milch.","Wir *brauchen* *Butter* und *Milch*."],["Du brauchst drei Paprika.","Ich *brauche* *drei* *Paprika*."]]
+ .forEach(([t,m])=>add("Dialog",t,m));
+[11,22,110,750,912,1000,40,50,60,70,80,90,49,59,69,79,89,99,100,150,200,250,500]
+ .forEach(n=>add("Zahlen","Sag die Zahl: "+n,de(n)+" ("+n+")",[NG(n)]));
+["das Gramm","das Deka","das Kilo","der Liter","die Flasche","das Glas","die Dose","die Packung","die Kiste"]
+ .forEach(x=>add("Artikel","Sag mit Artikel: "+x.split(" ")[1],kw(x)+"."));
+[["Äpfel","der Apfel"],["Tomaten","die Tomate"],["Kartoffeln","die Kartoffel"],["Zwiebeln","die Zwiebel"],["Pilze","der Pilz"],["Karotten","die Karotte"],["Zitronen","die Zitrone"],["Bohnen","die Bohne"],["Eier","das Ei"],["Orangen","die Orange"]]
+ .forEach(([pl,sg])=>add("Artikel","Sag den Singular mit Artikel: "+pl,kw(sg)+"."));
+
+const $=id=>document.getElementById(id);
+const KEY="de-einkaufen-v1",synth=window.speechSynthesis;
+let token=0,running=false,phase="idle",cur=null,bag=[],round=0,done=0,timer=0,armed=0,voice=null,rec=null,last=null,heardAlts=[],micBad=false,base=0,lastLen=0;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const micOn=()=>!!SR&&!micBad&&$("mic").checked;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.per&&Array.isArray(s.order))return s}catch(e){}return{right:0,wrong:0,per:{},order:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load();
+const pauseMs=()=>+$("pause").value*1000;
+const pool=()=>DECK.map((_,i)=>i).filter(i=>$("cat").value==="*"||DECK[i].cat===$("cat").value);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pickVoice(){
+  if(!synth)return;
+  const good=v=>/natural|neural|online|premium|enhanced|google/i.test(v.name)?1:0;
+  voice=synth.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("de")).sort((a,b)=>good(b)-good(a))[0]||null;
+}
+function hear(text){
+  if(!synth)return;synth.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/ \(.*\)/,""));u.lang="de-DE";u.rate=.85;if(voice)u.voice=voice;synth.speak(u);
+}
+function barReset(){const b=$("bar");b.style.transition="none";b.style.width="0"}
+function arm(){
+  clearTimeout(timer);const b=$("bar");
+  b.style.transition="none";b.style.width="100%";void b.offsetWidth;
+  b.style.transition="width "+pauseMs()+"ms linear";b.style.width="0";
+  timer=setTimeout(()=>reveal(true),pauseMs());
+}
+function next(){
+  const p=pool();
+  if(!bag.length){bag=shuffle(p);round++;done=0}
+  cur=bag.pop();done++;phase="ask";const c=DECK[cur];
+  $("pr").textContent=c.cat;$("vb").textContent=c.task;
+  $("ans").hidden=true;$("rate").hidden=true;$("mrate").hidden=true;$("show").disabled=false;$("hear").disabled=true;
+  $("stage").className="stage";$("heard").textContent="";heardAlts=[];base=lastLen;
+  $("status").textContent=(micOn()?"🎤 ":"")+"Sag einen Satz · Runde "+round+" · "+done+" von "+p.length;
+  arm();
+}
+const norm=t=>nz(t).replace(/€/g," euro ").replace(/(\d)\.(\d{3})(?!\d)/g,"$1$2").replace(/(\d)[.,](\d)/g,"$1 $2").replace(/[^a-zäöü0-9 ]/g," ").split(/\s+/).filter(Boolean);
+function check(c){return heardAlts.some(t=>{const w=norm(t);return c.g.every(gr=>gr.some(x=>w.includes(x)))})}
+function reveal(timeout){
+  if(!running||phase!=="ask")return;
+  phase="rev";clearTimeout(timer);barReset();
+  const c=DECK[cur],mic=micOn();
+  $("form").textContent=c.m;$("ans").hidden=false;$("show").disabled=true;$("hear").disabled=false;
+  $("rate").hidden=mic;$("mrate").hidden=!mic;
+  if(mic){const ok=check(c);record(cur,ok);showVerdict(ok,timeout)}
+  else $("status").textContent=(timeout?"Zeit abgelaufen. ":"")+"War dein Satz richtig?";
+}
+function showVerdict(ok,timeout){
+  const h=heardAlts[0];
+  $("stage").className="stage "+(ok?"ok":"bad");
+  $("status").textContent=ok?"Richtig!":h?"Nicht ganz.":timeout?"Zeit abgelaufen, nichts erkannt.":"Nichts erkannt.";
+  $("heard").textContent=h?"Du hast gesagt: „"+h+"“":"Du hast nichts gesagt.";
+}
+function record(key,ok){
+  key=String(key);
+  const p=S.per[key]||(S.per[key]={r:0,w:0});
+  if(ok){S.right++;p.r++}else{S.wrong++;p.w++;if(!S.order.includes(key))S.order.push(key)}
+  last={key,ok};save();renderStats();
+}
+function flip(){
+  if(!last||phase!=="rev")return;const{key,ok}=last,p=S.per[key];
+  if(ok){S.right--;p.r--;S.wrong++;p.w++;if(!S.order.includes(key))S.order.push(key)}
+  else{S.wrong--;p.w--;S.right++;p.r++;if(p.w<=0)S.order=S.order.filter(k=>k!==key)}
+  last={key,ok:!ok};save();renderStats();showVerdict(!ok);
+}
+function rate(ok){if(!running||phase!=="rev")return;phase="idle";record(cur,ok);next()}
+function listen(){
+  if(rec)return;const t=token;base=0;lastLen=0;
+  const r=rec=new SR();r.lang="de-DE";r.interimResults=true;r.maxAlternatives=3;r.continuous=true;
+  r.onresult=e=>{
+    if(t!==token)return;
+    lastLen=e.results.length;
+    if(phase!=="ask")return;
+    const rs=Array.from(e.results).slice(base);
+    if(!rs.length)return;
+    heardAlts=[0,1,2].map(k=>rs.map(x=>(x[k]||x[0]).transcript).join(" ").trim()).filter(Boolean);
+    $("heard").textContent=heardAlts[0]?"🎤 „"+heardAlts[0]+"“":"";
+    if(rs.some(x=>x.isFinal))reveal(false);
+  };
+  r.onerror=e=>{
+    if(t!==token)return;
+    if(["not-allowed","service-not-allowed","audio-capture","network"].includes(e.error)){
+      stopListen();micBad=true;$("heard").textContent="";
+      $("status").textContent="Mikrofon oder Spracherkennung nicht verfügbar. Du prüfst dich selbst.";
+    }
+  };
+  r.onend=()=>{if(t===token&&running&&rec===r)setTimeout(()=>{if(t===token&&running&&rec===r){base=0;lastLen=0;try{r.start()}catch(e){}}},300)};
+  try{r.start()}catch(e){}
+}
+function stopListen(){if(rec){const r=rec;rec=null;r.onend=r.onresult=r.onerror=null;try{r.abort()}catch(e){}}}
+function renderStats(){
+  const n=S.right+S.wrong;
+  $("sum").textContent=n?"Richtig "+S.right+" · Falsch "+S.wrong+" · "+Math.round(100*S.right/n)+" % richtig":"Noch keine Antworten.";
+  const rows=S.order.filter(k=>S.per[k]&&S.per[k].w>0&&DECK[+k]);
+  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  $("errs").innerHTML=rows.length?rows.map(k=>{
+    const c=DECK[+k],p=S.per[k];
+    return"<li><b>"+esc(c.task)+"</b> "+p.w+" von "+(p.w+p.r)+" falsch · richtig: "+esc(c.m)+"</li>";
+  }).join(""):(n?"<li>Keine Fehler bisher.</li>":"");
+}
+function start(){running=true;micBad=false;token++;round=0;bag=[];$("start").textContent="Stopp";if(micOn())listen();next()}
+function stop(){
+  running=false;phase="idle";token++;clearTimeout(timer);barReset();stopListen();if(synth)synth.cancel();
+  $("start").textContent="Start";$("stage").className="stage";
+  $("pr").textContent="?";$("vb").textContent="Drücke Start.";$("ans").hidden=true;$("rate").hidden=true;$("mrate").hidden=true;$("heard").textContent="";
+  $("show").disabled=true;$("hear").disabled=true;$("status").textContent="";
+}
+function disarm(){clearTimeout(armed);armed=0;$("reset").textContent="Alles zurücksetzen"}
+$("start").onclick=()=>running?stop():start();
+$("show").onclick=()=>reveal(false);
+$("hear").onclick=()=>{if(cur!==null)hear(DECK[cur].m)};
+$("yes").onclick=()=>rate(true);
+$("no").onclick=()=>rate(false);
+$("cont").onclick=()=>{if(running&&phase==="rev"){phase="idle";next()}};
+$("flip").onclick=flip;
+$("pause").oninput=e=>{$("pv").textContent=e.target.value+" s"};
+$("cat").onchange=()=>{bag=[];if(running){stop();start()}};
+$("reset").onclick=()=>{
+  if(!armed){$("reset").textContent="Wirklich alles löschen? Nochmal tippen";armed=setTimeout(disarm,4000);return}
+  disarm();stop();S={right:0,wrong:0,per:{},order:[]};save();last=null;
+  $("pause").value=15;$("pv").textContent="15 s";$("cat").value="*";$("mic").checked=!!SR;
+  cur=null;round=0;bag=[];renderStats();$("status").textContent="Alles zurückgesetzt.";
+};
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+if(SR)$("mic").checked=true;
+if(!SR){$("mic").checked=false;$("mic").disabled=true;$("micnote").textContent="Dein Browser unterstützt keine Spracherkennung (am besten Chrome oder Safari). Du prüfst dich selbst."}
+renderStats();
+</script>
+</body>
+</html>
