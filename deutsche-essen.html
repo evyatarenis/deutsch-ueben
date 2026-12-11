@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deutsch sprechen: Essen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap">
+<style>
+:root{--bg:#eef3f6;--fg:#14232e;--muted:#566874;--card:#fff;--line:#d3dee5;--accent:#1f5fbf;--on:#fff;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--fg:#eef3ea;--muted:#9bb0a4;--card:#16251f;--line:#2a3d34;--accent:#a8dfae;--on:#0f1a17;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a17;--fg:#eef3ea;--muted:#9bb0a4;--card:#16251f;--line:#2a3d34;--accent:#a8dfae;--on:#0f1a17;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font:800 1.4rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 4px}
+p.sub{margin:0 0 18px;color:var(--muted)}
+.stage{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px 16px;text-align:center}
+#big{font:800 min(30vw,150px)/1 "Bricolage Grotesque",system-ui,sans-serif;color:var(--accent);min-height:1.05em}
+#hint{min-height:1.6em;color:var(--muted);font-size:1.05rem}
+#status{margin-top:6px;font-size:.9rem;color:var(--muted);min-height:1.4em}
+.row{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);padding:10px 16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.go{flex:1;background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700;font-size:1.1rem;padding:14px}
+.opts{display:grid;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+label{display:flex;gap:10px;align-items:center}
+input[type=range]{flex:1}
+select{font:inherit;max-width:100%;padding:6px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+h2{font:800 1.05rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:24px 0 4px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+#grid button{padding:8px 0;font-weight:800;font-size:1.3rem}
+.warn{color:#b3261e;font-weight:600}
+#big{display:block;width:100%;background:none;border:0;padding:0;cursor:pointer;color:var(--accent)}
+.stage.ok{border-color:var(--ok)}.stage.bad{border-color:var(--bad)}
+:root{--ok:#2e9d62;--bad:#d6453a}
+#bar{height:6px;border-radius:3px;background:var(--accent);width:0;margin-top:14px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+#sum{font-weight:700}#errs{margin:8px 0 0;padding-left:20px}#errs li{margin:2px 0}
+button.reset{margin-top:22px;width:100%;border-color:var(--bad);color:var(--bad)}
+#grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}#grid button{font-size:1.05rem;padding:10px 0;min-height:44px;min-width:0;overflow:hidden}
+@media (max-width:480px){#grid{gap:3px}#grid button{font-size:.8rem;border-width:1px}}
+@media (orientation:landscape) and (max-height:600px){main{max-width:none;padding-left:12px;padding-right:12px}}
+#pr{font:800 min(26vw,120px)/1.1 "Bricolage Grotesque",system-ui,sans-serif;color:var(--accent)}
+#vb{font-size:1.9rem;font-weight:800;margin-top:4px;overflow-wrap:anywhere}
+#ans{margin-top:14px;padding-top:12px;border-top:2px dashed var(--line)}
+#form{font-size:1.3rem;font-weight:800}#sent{font-size:1.15rem;color:var(--muted);margin-top:2px}
+button:disabled{opacity:.45;cursor:default}
+button.good{background:var(--ok);border-color:var(--ok);color:#fff}button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+[hidden]{display:none!important}
+#tabs button{flex:1}#tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.trow{display:grid;grid-template-columns:5.5em 1fr auto auto;gap:6px 8px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.trow.ok{border-color:var(--ok)}.trow.bad{border-color:var(--bad)}.trow.live{border-color:var(--accent)}
+.tl{color:var(--muted)}.tf{font-size:1.15rem;font-weight:800;overflow-wrap:anywhere}
+.trow button{padding:8px 12px;font-size:1.1rem}
+.tr{grid-column:1/-1;font-size:.95rem;color:var(--muted);min-height:1.2em}
+#pr{font:700 .95rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+#vb{font-size:1.6rem;line-height:1.3;margin-top:8px}
+#form{font-size:1.25rem;font-weight:800}
+.crow{grid-template-columns:1fr auto auto}.crow .tf{font-size:1.05rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>Deutsch sprechen: Essen</h1>
+  <div class="row" id="tabs">
+    <button class="on" id="tabD">Zufällig üben</button>
+    <button id="tabT">Tabelle üben</button>
+  </div>
+  <div id="drill">
+  <p class="sub">Du bekommst eine Aufgabe, zum Beispiel „Ich + machen: der Salat“. Sag laut einen kurzen Satz, bevor die Zeit abläuft. Mit Mikrofon hört die Seite zu und prüft deinen Satz. Ohne Mikrofon sagst du selbst ehrlich, ob er richtig war. Wörter aus Kapitel 6: Essen und Trinken, Einladung, Abendessen, mögen und Frühstück.</p>
+
+  <div class="stage" id="stage" aria-live="polite">
+    <div id="pr">?</div>
+    <div id="vb">Drücke Start.</div>
+    <div id="heard" style="min-height:1.4em;margin-top:10px;font-size:1.1rem"></div>
+    <div id="status"></div>
+    <div id="ans" hidden><div id="form"></div></div>
+    <div id="bar"></div>
+  </div>
+
+  <div class="row">
+    <button class="go" id="start">Start</button>
+    <button id="show" disabled>Lösung zeigen</button>
+    <button id="hear" disabled>Anhören</button>
+  </div>
+  <div class="row" id="rate" hidden>
+    <button class="go good" id="yes">Richtig</button>
+    <button class="go bad" id="no">Falsch</button>
+  </div>
+  <div class="row" id="mrate" hidden>
+    <button class="go" id="cont">Weiter</button>
+    <button id="flip">Anders werten</button>
+  </div>
+
+  <h2>Dein Stand</h2>
+  <div class="panel">
+    <div id="sum"></div>
+    <ul id="errs"></ul>
+  </div>
+
+  <h2>Einstellungen</h2>
+  <div class="opts">
+    <label>Zeit pro Satz: <input type="range" id="pause" min="5" max="40" step="1" value="15"> <b id="pv">15 s</b></label>
+    <label>Thema: <select id="cat"><option value="*">Alle Themen</option><option>Akkusativ</option><option>Komplimente</option><option>Mögen</option><option>Satzposition</option><option>Kein</option><option>Tisch</option><option>Einladung</option><option>Frühstück</option><option>Komposita</option><option>Artikel</option></select></label>
+    <label><input type="checkbox" id="mic" autocomplete="off" checked> Mit Mikrofon prüfen</label>
+    <small id="micnote" style="color:var(--muted)">Dein Browser schickt die Aufnahme an seinen Spracherkennungsdienst. Die Seite selbst speichert nichts. Wenn du die Datei direkt von der Festplatte öffnest, fragt Chrome oft immer wieder nach der Erlaubnis. Auf einer Webadresse klappt es besser.</small>
+  </div>
+
+  <button class="reset" id="reset">Alles zurücksetzen</button>
+  <p class="sub" style="margin-top:20px;font-size:.85rem">Jede Aufgabe kommt pro Runde einmal dran. Dein Stand bleibt in diesem Browser gespeichert.</p>
+  </div>
+
+  <div id="tbl" hidden>
+    <p class="sub">Wähle ein Thema. Zu jeder Zeile gibt es 🔊 zum Anhören und 🎤 zum Aufnehmen und Prüfen. Sag den Satz laut nach. Die wichtigen Wörter zählen, du musst nicht jedes Wort genau sagen. Die Aufnahme geht an den Spracherkennungsdienst deines Browsers.</p>
+    <div class="row"><select id="tcat" style="flex:1;font-size:1.1rem;padding:10px" aria-label="Thema"></select></div>
+    <div id="trows"></div>
+    <p class="sub" id="tnote"></p>
+  </div>
+</main>
+
+<script>
+const ONES=["null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn"];
+const TENS=["zwanzig","dreißig","vierzig","fünfzig","sechzig","siebzig","achtzig","neunzig"];
+function de(n){
+  if(n<20)return ONES[n];
+  if(n===1000)return"eintausend";
+  if(n>=100){const h=Math.floor(n/100),r=n%100;return(h===1?"ein":ONES[h])+"hundert"+(r?de(r):"")}
+  const t=Math.floor(n/10),u=n%10;
+  return u?(u===1?"ein":ONES[u])+"und"+TENS[t-2]:TENS[t-2];
+}
+const nz=s=>s.toLowerCase().replace(/ß/g,"ss");
+const R={ein:1};for(let n=0;n<=1000;n++)R[de(n)]=n;
+const NG=n=>{const g=[String(n),de(n)];if(n===1)g.push("ein");if(n>=100&&n<200)g.push(de(n).slice(3));if(n===1000)g.push("tausend");return g.map(nz)};
+function parse(m){
+  const g=[];
+  const text=m.replace(/\*([^*]+)\*/g,(_,s)=>{
+    const alts=s.split("|"),set=new Set();
+    alts.forEach(a=>{set.add(nz(a));const n=R[a.toLowerCase()];if(n!==undefined)NG(n).forEach(x=>set.add(x))});
+    g.push([...set]);return alts[0];
+  });
+  return{text,g};
+}
+const DECK=[];
+const add=(cat,task,m,g,opt)=>{const p=g?{text:m,g}:parse(m);DECK.push({cat,task,m:p.text,g:p.g,...opt})};
+const kw=p=>p.split(" ").map(w=>"*"+w+"*").join(" ");
+const acc=n=>n.replace(/^der /,"den ");
+[["machen","mache","der Salat"],["machen","mache","das Abendessen"],["machen","mache","die Nachspeise"],["kochen","koche","der Reis"],["kochen","koche","der Fisch"],["kochen","koche","die Suppe"],["kochen","koche","das Gemüse"],["essen","esse","das Brot"],["essen","esse","das Fleisch"],["essen","esse","der Kuchen"],["essen","esse","die Banane"],["trinken","trinke","der Kaffee"],["trinken","trinke","das Mineralwasser"],["trinken","trinke","die Milch"],["holen","hole","die Semmeln"],["holen","hole","die Getränke"],["holen","hole","die Eier"]]
+ .forEach(([inf,ich,nom])=>add("Akkusativ","Ich + "+inf+" + "+nom,"*Ich* *"+ich+"* "+kw(acc(nom))+"."));
+[["Frag nach der Meinung: der Fisch","*Wie* *findest* *du* *den* *Fisch*?"],["Frag nach der Meinung: das Gemüse","*Wie* *findest* *du* *das* *Gemüse*?"],["Lob den Fisch (fantastisch)","*Der* *Fisch* *schmeckt* *fantastisch*."],["Lob das Gemüse (sehr gut)","*Das* *Gemüse* *schmeckt* *sehr* *gut*."],["Lob das Essen (super)","Ich finde *das* *Essen* *super*."],["Lob die Suppe (fantastisch)","Ich finde *die* *Suppe* *fantastisch*."],["Lob den Kuchen (spitze)","Der *Kuchen* ist *spitze*."],["Lob die Nachspeise (köstlich)","Die *Nachspeise* ist *köstlich*."],["Lob den Salat (toll)","Der *Salat* *schmeckt* auch *toll*."],["Lob das Fleisch (super)","Das *Fleisch* *schmeckt* *super*."],["Sag zum Koch: Du kochst gut.","Du *kochst* *echt* *gut*."],["Sag zu den Gastgebern: Ihr kocht gut.","Ihr *kocht* *echt* *gut*."]]
+ .forEach(([t,m])=>add("Komplimente",t,m));
+[["ich: Käse, Milch, Obst","Ich *mag* *Käse*, *Milch* und *Obst*."],["ich: Gemüse, besonders Pilze","Ich *mag* *Gemüse* sehr, besonders *Pilze*."],["Frag: du, Kartoffelsuppe","*Magst* *du* *Kartoffelsuppe*?"],["Antworte: ja, Kartoffelsuppe, sehr","Ja, *Kartoffelsuppe* *mag* *ich* sehr!"],["Maria: Fleisch und Gemüse","Maria *mag* *Fleisch* und *Gemüse*."],["Frag: Maria und Juan, was","Was *mögen* *Maria* und *Juan*?"],["Frag: ihr, Apfelkuchen","Kinder, *mögt* *ihr* *Apfelkuchen*?"],["Antworte: wir, Apfelkuchen, sehr","Klar, *wir* *mögen* *Apfelkuchen* sehr!"],["Bella: kein Fisch","Bella *mag* *keinen* *Fisch*."],["Frag: Was isst du gern?","*Was* *isst* *du* *gern*?"]]
+ .forEach(([t,m])=>add("Mögen",t,m));
+[["Äpfel","Ich mag sehr gern Äpfel.","*Äpfel* *mag* *ich* *sehr* *gern*."],["Fleisch","Adita isst nicht gern Fleisch.","*Fleisch* *isst* *Adita* *nicht* *gern*."],["Cola","Wir trinken gern Cola.","*Cola* *trinken* *wir* *gern*."],["Gemüsesuppe","Ich mag Gemüsesuppe.","*Gemüsesuppe* *mag* *ich*."],["Heute","Ich koche heute.","*Heute* *koche* *ich*."],["Morgen","Ich kaufe morgen ein.","*Morgen* *kaufe* *ich* *ein*."],["Fleisch","Sie essen gern Fleisch.","*Fleisch* *essen* *sie* *gern*."],["Am Sonntag","Ich arbeite am Sonntag.","*Am* *Sonntag* *arbeite* *ich*."],["Kartoffeln","Ich esse sehr gern Kartoffeln.","*Kartoffeln* *esse* *ich* *sehr* *gern*."],["Mineralwasser","Ich trinke nicht gern Mineralwasser.","*Mineralwasser* *trinke* *ich* *nicht* *gern*."]]
+ .forEach(([w,o,m])=>add("Satzposition","Beginne mit »"+w+"«: "+o,m,null,{ord:true}));
+[["Ich esse Fleisch.","Ich esse *kein* *Fleisch*."],["Ich esse Wurst.","Ich esse *keine* *Wurst*."],["Ich habe Tee.","Ich habe *keinen* *Tee*."],["Ich mag Fisch.","Ich mag *keinen* *Fisch*."],["Ich möchte eine Banane.","Ich möchte *keine* *Banane*."],["Jasmin isst Suppe.","Jasmin isst *keine* *Suppe*."],["Ich mache einen Salat.","Ich mache *keinen* *Salat*."]]
+ .forEach(([t,m])=>add("Kein","Verneine: "+t,m));
+["der Teller","die Gabel","das Messer","der Löffel","die Serviette","das Glas"].forEach(x=>add("Tisch","Sag mit Artikel: "+x.split(" ")[1],kw(x)+"."));
+[["Sag: Du deckst den Tisch.","Ich *decke* *den* *Tisch*."],["Frag Marie: den Tisch decken","*Deckst* *du* *den* *Tisch*, *Marie*?"],["Frag, wo die Teller sind.","*Wo* *sind* *die* *Teller*?"],["Frag, wo die Gläser sind.","*Wo* *sind* *die* *Gläser*?"],["Messer, Gabeln, Löffel: links","*Messer*, *Gabeln* und *Löffel* sind *links*."],["Servietten: rechts","Die *Servietten* sind *rechts*."],["Zeig den Wein: da","Und da *ist* *der* *Wein*."],["Sag: Du holst die Getränke.","Ich *hole* *die* *Getränke*."]]
+ .forEach(([t,m])=>add("Tisch",t,m));
+[["Wünsch guten Appetit.","*Guten* *Appetit*!"],["Sag: Prost!","*Prost*!"],["Antworte auf »Guten Appetit«.","*Danke*, *gleichfalls*."],["Bedank dich für die Einladung.","*Danke* für die *Einladung*."],["Lade ein: Kommst du?","*Kommst* *du*?"],["Frag: Wann denn?","*Wann* *denn*?"],["Sag: am Sonntag um 11 Uhr.","Am *Sonntag* um *elf* *Uhr*."],["Verabschiede dich bis Sonntag.","Also *bis* *Sonntag*."],["Am Telefon: Hier ist Lea.","Hallo Nele. *Hier* *ist* *Lea*."],["Lade zum Frühstück am Wochenende ein.","Wir *machen* am *Wochenende* ein *Frühstück*."],["Gib Blumen: für dich.","Die *Blumen* *sind* für *dich*."],["Reagiere auf die Blumen.","Oh, *danke*! Wie *schön*!"],["Sag: Wir bringen Rotwein mit.","Wir *bringen* eine *Flasche* *Rotwein* mit."],["Sag: Wir kommen um 18:30 Uhr.","Wir *kommen* um *achtzehn* *Uhr* *dreißig*."],["Sag: Ich mache einen Obstsalat.","Ich *mache* einen *Obstsalat*."]]
+ .forEach(([t,m])=>add("Einladung",t,m));
+[["Frag: Was isst du zum Frühstück?","*Was* *isst* *du* zum *Frühstück*?"],["Sag: Zum Frühstück esse ich nichts.","Ich *esse* zum *Frühstück* *nichts*."],["Frag: Was nimmst du?","*Was* *nimmst* *du*?"],["Sag: Du nimmst einen Kuchen.","Ich *nehme* *einen* *Kuchen*."],["Marga / in der Früh / essen / ein Müsli","*Marga* *isst* in der *Früh* ein *Müsli*."],["Chris / ein Ei / zum Frühstück / mögen","*Chris* *mag* ein *Ei* zum *Frühstück*."],["Frag: ihr / einen Tee / nehmen","*Nehmt* *ihr* einen *Tee*?"],["Alex und Chris / heute / viel / essen","*Alex* und *Chris* *essen* *heute* *viel*."],["Frag: ihr / zum Frühstück / was / essen","*Was* *esst* *ihr* zum *Frühstück*?"]]
+ .forEach(([t,m])=>add("Frühstück",t,m));
+[["Tomate","Soße","die","Tomatensoße"],["Kartoffel","Salat","der","Kartoffelsalat"],["Pilz","Soße","die","Pilzsoße"],["Zwiebel","Salat","der","Zwiebelsalat"],["Karotte","Suppe","die","Karottensuppe"],["Käse","Semmel","die","Käsesemmel"],["Wurst","Semmel","die","Wurstsemmel"],["Apfel","Saft","der","Apfelsaft"],["Gemüse","Eis","das","Gemüseeis"],["Gemüse","Suppe","die","Gemüsesuppe"]]
+ .forEach(([a,b,art,c])=>add("Komposita","Verbinde: "+a+" + "+b+" (mit Artikel)",art+" "+c+".",[[art]],{cmp:nz(c)}));
+["der Käse","das Öl","die Zwiebel","das Brot","die Kartoffel","der Paprika","der Reis","der Pilz","die Tomate","der Salat","das Fleisch","die Karotte","die Wurst","das Obst","das Gemüse"]
+ .forEach(x=>add("Artikel","Sag mit Artikel: "+x.split(" ")[1],kw(x)+"."));
+
+const $=id=>document.getElementById(id);
+const KEY="de-essen-v1",synth=window.speechSynthesis;
+let token=0,running=false,phase="idle",cur=null,bag=[],round=0,done=0,timer=0,armed=0,voice=null,rec=null,last=null,heardAlts=[],micBad=false,base=0,lastLen=0;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const micOn=()=>!!SR&&!micBad&&$("mic").checked;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.per&&Array.isArray(s.order))return s}catch(e){}return{right:0,wrong:0,per:{},order:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load();
+const pauseMs=()=>+$("pause").value*1000;
+const pool=()=>DECK.map((_,i)=>i).filter(i=>$("cat").value==="*"||DECK[i].cat===$("cat").value);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pickVoice(){
+  if(!synth)return;
+  const good=v=>/natural|neural|online|premium|enhanced|google/i.test(v.name)?1:0;
+  voice=synth.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("de")).sort((a,b)=>good(b)-good(a))[0]||null;
+}
+function hear(text){
+  if(!synth)return;synth.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/ \(.*\)/,""));u.lang="de-DE";u.rate=.85;if(voice)u.voice=voice;synth.speak(u);
+}
+function barReset(){const b=$("bar");b.style.transition="none";b.style.width="0"}
+function arm(){
+  clearTimeout(timer);const b=$("bar");
+  b.style.transition="none";b.style.width="100%";void b.offsetWidth;
+  b.style.transition="width "+pauseMs()+"ms linear";b.style.width="0";
+  timer=setTimeout(()=>reveal(true),pauseMs());
+}
+function next(){
+  const p=pool();
+  if(!bag.length){bag=shuffle(p);round++;done=0}
+  cur=bag.pop();done++;phase="ask";const c=DECK[cur];
+  $("pr").textContent=c.cat;$("vb").textContent=c.task;
+  $("ans").hidden=true;$("rate").hidden=true;$("mrate").hidden=true;$("show").disabled=false;$("hear").disabled=true;
+  $("stage").className="stage";$("heard").textContent="";heardAlts=[];base=lastLen;
+  $("status").textContent=(micOn()?"🎤 ":"")+"Sag einen Satz · Runde "+round+" · "+done+" von "+p.length;
+  arm();
+}
+const norm=t=>nz(t).replace(/€/g," euro ").replace(/(\d)\.(\d{3})(?!\d)/g,"$1$2").replace(/(\d)[.,](\d)/g,"$1 $2").replace(/[^a-zäöü0-9 ]/g," ").split(/\s+/).filter(Boolean);
+function match(c,w){
+  if(c.cmp)return c.g.every(gr=>gr.some(x=>w.includes(x)))&&w.join("").includes(c.cmp);
+  if(!c.ord)return c.g.every(gr=>gr.some(x=>w.includes(x)));
+  let i=-1;for(const gr of c.g){const j=w.findIndex((x,k)=>k>i&&gr.includes(x));if(j<0)return false;i=j}return true;
+}
+function check(c){return heardAlts.some(t=>match(c,norm(t)))}
+function reveal(timeout){
+  if(!running||phase!=="ask")return;
+  phase="rev";clearTimeout(timer);barReset();
+  const c=DECK[cur],mic=micOn();
+  $("form").textContent=c.m;$("ans").hidden=false;$("show").disabled=true;$("hear").disabled=false;
+  $("rate").hidden=mic;$("mrate").hidden=!mic;
+  if(mic){const ok=check(c);record(cur,ok);showVerdict(ok,timeout)}
+  else $("status").textContent=(timeout?"Zeit abgelaufen. ":"")+"War dein Satz richtig?";
+}
+function showVerdict(ok,timeout){
+  const h=heardAlts[0];
+  $("stage").className="stage "+(ok?"ok":"bad");
+  $("status").textContent=ok?"Richtig!":h?"Nicht ganz.":timeout?"Zeit abgelaufen, nichts erkannt.":"Nichts erkannt.";
+  $("heard").textContent=h?"Du hast gesagt: „"+h+"“":"Du hast nichts gesagt.";
+}
+function record(key,ok){
+  key=String(key);
+  const p=S.per[key]||(S.per[key]={r:0,w:0});
+  if(ok){S.right++;p.r++}else{S.wrong++;p.w++;if(!S.order.includes(key))S.order.push(key)}
+  last={key,ok};save();renderStats();
+}
+function flip(){
+  if(!last||phase!=="rev")return;const{key,ok}=last,p=S.per[key];
+  if(ok){S.right--;p.r--;S.wrong++;p.w++;if(!S.order.includes(key))S.order.push(key)}
+  else{S.wrong--;p.w--;S.right++;p.r++;if(p.w<=0)S.order=S.order.filter(k=>k!==key)}
+  last={key,ok:!ok};save();renderStats();showVerdict(!ok);
+}
+function rate(ok){if(!running||phase!=="rev")return;phase="idle";record(cur,ok);next()}
+function listen(){
+  if(rec)return;const t=token;base=0;lastLen=0;
+  const r=rec=new SR();r.lang="de-DE";r.interimResults=true;r.maxAlternatives=3;r.continuous=true;
+  r.onresult=e=>{
+    if(t!==token)return;
+    lastLen=e.results.length;
+    if(phase!=="ask")return;
+    const rs=Array.from(e.results).slice(base);
+    if(!rs.length)return;
+    heardAlts=[0,1,2].map(k=>rs.map(x=>(x[k]||x[0]).transcript).join(" ").trim()).filter(Boolean);
+    $("heard").textContent=heardAlts[0]?"🎤 „"+heardAlts[0]+"“":"";
+    if(rs.some(x=>x.isFinal))reveal(false);
+  };
+  r.onerror=e=>{
+    if(t!==token)return;
+    if(["not-allowed","service-not-allowed","audio-capture","network"].includes(e.error)){
+      stopListen();micBad=true;$("heard").textContent="";
+      $("status").textContent="Mikrofon oder Spracherkennung nicht verfügbar. Du prüfst dich selbst.";
+    }
+  };
+  r.onend=()=>{if(t===token&&running&&rec===r)setTimeout(()=>{if(t===token&&running&&rec===r){base=0;lastLen=0;try{r.start()}catch(e){}}},300)};
+  try{r.start()}catch(e){}
+}
+function stopListen(){if(rec){const r=rec;rec=null;r.onend=r.onresult=r.onerror=null;try{r.abort()}catch(e){}}}
+function renderStats(){
+  const n=S.right+S.wrong;
+  $("sum").textContent=n?"Richtig "+S.right+" · Falsch "+S.wrong+" · "+Math.round(100*S.right/n)+" % richtig":"Noch keine Antworten.";
+  const rows=S.order.filter(k=>S.per[k]&&S.per[k].w>0&&DECK[+k]);
+  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  $("errs").innerHTML=rows.length?rows.map(k=>{
+    const c=DECK[+k],p=S.per[k];
+    return"<li><b>"+esc(c.task)+"</b> "+p.w+" von "+(p.w+p.r)+" falsch · richtig: "+esc(c.m)+"</li>";
+  }).join(""):(n?"<li>Keine Fehler bisher.</li>":"");
+}
+function start(){running=true;micBad=false;token++;round=0;bag=[];$("start").textContent="Stopp";if(micOn())listen();next()}
+function stop(){
+  running=false;phase="idle";token++;clearTimeout(timer);barReset();stopListen();if(synth)synth.cancel();
+  $("start").textContent="Start";$("stage").className="stage";
+  $("pr").textContent="?";$("vb").textContent="Drücke Start.";$("ans").hidden=true;$("rate").hidden=true;$("mrate").hidden=true;$("heard").textContent="";
+  $("show").disabled=true;$("hear").disabled=true;$("status").textContent="";
+}
+function disarm(){clearTimeout(armed);armed=0;$("reset").textContent="Alles zurücksetzen"}
+$("start").onclick=()=>running?stop():start();
+$("show").onclick=()=>reveal(false);
+$("hear").onclick=()=>{if(cur!==null)hear(DECK[cur].m)};
+$("yes").onclick=()=>rate(true);
+$("no").onclick=()=>rate(false);
+$("cont").onclick=()=>{if(running&&phase==="rev"){phase="idle";next()}};
+$("flip").onclick=flip;
+$("pause").oninput=e=>{$("pv").textContent=e.target.value+" s"};
+$("cat").onchange=()=>{bag=[];if(running){stop();start()}};
+$("reset").onclick=()=>{
+  if(!armed){$("reset").textContent="Wirklich alles löschen? Nochmal tippen";armed=setTimeout(disarm,4000);return}
+  disarm();stop();S={right:0,wrong:0,per:{},order:[]};save();last=null;
+  $("pause").value=15;$("pv").textContent="15 s";$("cat").value="*";$("mic").checked=!!SR;
+  cur=null;round=0;bag=[];for(const k in tres)delete tres[k];renderStats();$("status").textContent="Alles zurückgesetzt.";
+};
+let trec=null;const tres={};
+function tstop(){if(trec){const o=trec;trec=null;o.onresult=o.onend=o.onerror=null;try{o.abort()}catch(e){}}document.querySelectorAll(".trow.live").forEach(x=>x.classList.remove("live"))}
+function tshow(d,s){d.classList.remove("ok","bad");d.classList.add(s.ok?"ok":"bad");d.children[3].textContent=(s.ok?"Richtig! ":"Nicht ganz. ")+"Du hast gesagt: „"+s.heard+"“"}
+function trecord(i,d){
+  if(!SR)return;tstop();
+  const c=DECK[i],out=d.children[3];
+  const r=trec=new SR();r.lang="de-DE";r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
+  d.classList.remove("ok","bad");d.classList.add("live");out.textContent="🎤 Sprich jetzt …";
+  r.onresult=e=>{
+    const rs=Array.from(e.results);
+    const alts=[0,1,2].map(k=>rs.map(x=>(x[k]||x[0]).transcript).join(" ").trim()).filter(Boolean);
+    if(!alts.length)return;
+    if(rs.some(x=>x.isFinal)){
+      const ok=alts.some(t=>match(c,norm(t)));
+      const s=tres[i]={ok,heard:alts[0]};
+      d.classList.remove("live");tshow(d,s);trec=null;
+    }else out.textContent="🎤 „"+alts[0]+"“";
+  };
+  r.onerror=e=>{
+    d.classList.remove("live");trec=null;
+    out.textContent=e.error==="no-speech"?"Nichts gehört. Tippe noch einmal auf 🎤.":["not-allowed","service-not-allowed"].includes(e.error)?"Mikrofon nicht erlaubt.":"Spracherkennung nicht verfügbar ("+e.error+").";
+  };
+  r.onend=()=>{if(trec===r){trec=null;d.classList.remove("live");if(out.textContent.startsWith("🎤"))out.textContent="Nichts erkannt. Tippe noch einmal auf 🎤."}};
+  try{r.start()}catch(e){out.textContent="Aufnahme konnte nicht starten."}
+}
+function renderTable(){
+  const box=$("trows"),cat=$("tcat").value;box.innerHTML="";
+  DECK.forEach((c,i)=>{
+    if(c.cat!==cat)return;
+    const d=document.createElement("div");d.className="trow crow";
+    d.innerHTML='<div class="tf"></div><button aria-label="Anhören">🔊</button><button aria-label="Aufnehmen und prüfen">🎤</button><div class="tr"></div>';
+    d.children[0].textContent=c.m;
+    const t=document.createElement("div");t.style.cssText="font-weight:400;font-size:.9rem;color:var(--muted)";t.textContent=c.task;d.children[0].appendChild(t);
+    d.children[1].onclick=()=>hear(c.m);
+    d.children[2].onclick=()=>trecord(i,d);
+    if(!SR)d.children[2].disabled=true;
+    if(tres[i])tshow(d,tres[i]);
+    box.appendChild(d);
+  });
+  $("tnote").textContent=SR?"":"Dein Browser unterstützt keine Spracherkennung (am besten Chrome oder Safari). Du kannst die Sätze nur anhören.";
+}
+function mode(t){
+  if(t&&running)stop();
+  tstop();
+  $("drill").hidden=t;$("tbl").hidden=!t;
+  $("tabD").classList.toggle("on",!t);$("tabT").classList.toggle("on",t);
+  if(t)renderTable();
+}
+["Akkusativ","Komplimente","Mögen","Satzposition","Kein","Tisch","Einladung","Frühstück","Komposita","Artikel"].forEach(x=>{const o=document.createElement("option");o.textContent=x;$("tcat").appendChild(o)});
+$("tcat").onchange=()=>{tstop();renderTable()};
+$("tabD").onclick=()=>mode(false);
+$("tabT").onclick=()=>mode(true);
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+if(SR)$("mic").checked=true;
+if(!SR){$("mic").checked=false;$("mic").disabled=true;$("micnote").textContent="Dein Browser unterstützt keine Spracherkennung (am besten Chrome oder Safari). Du prüfst dich selbst."}
+renderStats();
+</script>
+</body>
+</html>
