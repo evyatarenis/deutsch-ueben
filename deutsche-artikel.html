@@ -75,6 +75,7 @@ button.good{background:var(--ok);border-color:var(--ok);color:#fff}button.bad{ba
     <div id="pr">?</div>
     <div id="vb">Drücke Start.</div>
     <div id="heard" style="min-height:1.4em;margin-top:10px;font-size:1.1rem"></div>
+    <button id="remic" hidden style="margin-top:8px">🎤 Mikrofon neu starten</button>
     <div id="status"></div>
     <div id="ans" hidden><div id="form"></div></div>
     <div id="bar"></div>
@@ -157,7 +158,7 @@ NOUNS.forEach(([sg,pl,cat])=>{
 
 const $=id=>document.getElementById(id);
 const KEY="de-artikel-v1",synth=window.speechSynthesis;
-let token=0,running=false,phase="idle",cur=null,bag=[],round=0,done=0,timer=0,armed=0,voice=null,rec=null,last=null,heardAlts=[],micBad=false,base=0,lastLen=0;
+let token=0,running=false,phase="idle",cur=null,bag=[],round=0,done=0,timer=0,armed=0,voice=null,rec=null,last=null,heardAlts=[],micBad=false,base=0,lastLen=0,ft=0,mt=0,sessStart=0,bad=0,listening=false;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const micOn=()=>!!SR&&!micBad&&$("mic").checked;
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.per&&Array.isArray(s.order))return s}catch(e){}return{right:0,wrong:0,per:{},order:[]}}
@@ -188,7 +189,7 @@ function next(){
   cur=bag.pop();done++;phase="ask";const c=DECK[cur];
   $("pr").textContent=c.cat;$("vb").textContent=c.task;
   $("ans").hidden=true;$("rate").hidden=true;$("mrate").hidden=true;$("show").disabled=false;$("hear").disabled=true;
-  $("stage").className="stage";$("heard").textContent="";heardAlts=[];base=lastLen;
+  $("stage").className="stage";$("heard").textContent="";heardAlts=[];base=lastLen;clearTimeout(ft);if(micOn()){if(rec&&Date.now()-sessStart>40000)stopListen();if(!rec)listen();mark()}
   $("status").textContent=(micOn()?"🎤 ":"")+"Sag einen Satz · Runde "+round+" · "+done+" von "+p.length;
   arm();
 }
@@ -201,7 +202,7 @@ function match(c,w){
 function check(c){return heardAlts.some(t=>match(c,norm(t)))}
 function reveal(timeout){
   if(!running||phase!=="ask")return;
-  phase="rev";clearTimeout(timer);barReset();
+  phase="rev";clearTimeout(timer);barReset();clearTimeout(ft);$("remic").hidden=true;
   const c=DECK[cur],mic=micOn();
   $("form").textContent=c.m;$("ans").hidden=false;$("show").disabled=true;$("hear").disabled=false;
   $("rate").hidden=mic;$("mrate").hidden=!mic;
@@ -227,30 +228,43 @@ function flip(){
   last={key,ok:!ok};save();renderStats();showVerdict(!ok);
 }
 function rate(ok){if(!running||phase!=="rev")return;phase="idle";record(cur,ok);next()}
+function mark(){
+  if(running&&phase==="ask"&&!heardAlts.length&&micOn())$("heard").textContent=listening?"🎤 Ich höre zu …":"🎤 Mikrofon startet …";
+  clearTimeout(mt);mt=setTimeout(()=>{$("remic").hidden=!(running&&phase==="ask"&&!!SR&&$("mic").checked&&!listening)},1500);
+}
 function listen(){
   if(rec)return;const t=token;base=0;lastLen=0;
-  const r=rec=new SR();r.lang="de-DE";r.interimResults=true;r.maxAlternatives=3;r.continuous=true;
+  let r;try{r=new SR()}catch(e){micBad=true;return}
+  rec=r;sessStart=Date.now();r.lang="de-DE";r.interimResults=true;r.maxAlternatives=3;r.continuous=true;
+  const again=ms=>setTimeout(()=>{if(t===token&&running&&!rec&&micOn())listen()},ms);
+  r.onstart=()=>{if(rec===r){listening=true;sessStart=Date.now();mark()}};
   r.onresult=e=>{
-    if(t!==token)return;
-    lastLen=e.results.length;
+    if(t!==token||rec!==r)return;
+    bad=0;lastLen=e.results.length;
     if(phase!=="ask")return;
     const rs=Array.from(e.results).slice(base);
     if(!rs.length)return;
     heardAlts=[0,1,2].map(k=>rs.map(x=>(x[k]||x[0]).transcript).join(" ").trim()).filter(Boolean);
     $("heard").textContent=heardAlts[0]?"🎤 „"+heardAlts[0]+"“":"";
-    if(rs.some(x=>x.isFinal))reveal(false);
+    clearTimeout(ft);
+    if(rs.some(x=>x.isFinal))ft=setTimeout(()=>{if(t===token&&phase==="ask")reveal(false)},900);
   };
   r.onerror=e=>{
-    if(t!==token)return;
-    if(["not-allowed","service-not-allowed","audio-capture","network"].includes(e.error)){
-      stopListen();micBad=true;$("heard").textContent="";
-      $("status").textContent="Mikrofon oder Spracherkennung nicht verfügbar. Du prüfst dich selbst.";
+    if(t!==token||rec!==r)return;
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"||(e.error!=="no-speech"&&e.error!=="aborted"&&++bad>=4)){
+      stopListen();micBad=true;
+      $("status").textContent="Mikrofon oder Spracherkennung nicht verfügbar. Tippe auf „Mikrofon neu starten“ oder prüfe dich selbst.";
+      mark();
     }
   };
-  r.onend=()=>{if(t===token&&running&&rec===r)setTimeout(()=>{if(t===token&&running&&rec===r){base=0;lastLen=0;try{r.start()}catch(e){}}},300)};
-  try{r.start()}catch(e){}
+  r.onend=()=>{
+    if(rec!==r)return;
+    listening=false;rec=null;mark();
+    if(t===token&&running&&micOn())again(300);
+  };
+  try{r.start()}catch(e){rec=null;listening=false;again(600)}
 }
-function stopListen(){if(rec){const r=rec;rec=null;r.onend=r.onresult=r.onerror=null;try{r.abort()}catch(e){}}}
+function stopListen(){listening=false;if(rec){const r=rec;rec=null;r.onstart=r.onend=r.onresult=r.onerror=null;try{r.abort()}catch(e){}}}
 function renderStats(){
   const n=S.right+S.wrong;
   $("sum").textContent=n?"Richtig "+S.right+" · Falsch "+S.wrong+" · "+Math.round(100*S.right/n)+" % richtig":"Noch keine Antworten.";
@@ -263,7 +277,7 @@ function renderStats(){
 }
 function start(){running=true;micBad=false;token++;round=0;bag=[];$("start").textContent="Stopp";if(micOn())listen();next()}
 function stop(){
-  running=false;phase="idle";token++;clearTimeout(timer);barReset();stopListen();if(synth)synth.cancel();
+  running=false;phase="idle";token++;clearTimeout(timer);barReset();stopListen();clearTimeout(ft);$("remic").hidden=true;if(synth)synth.cancel();
   $("start").textContent="Start";$("stage").className="stage";
   $("pr").textContent="?";$("vb").textContent="Drücke Start.";$("ans").hidden=true;$("rate").hidden=true;$("mrate").hidden=true;$("heard").textContent="";
   $("show").disabled=true;$("hear").disabled=true;$("status").textContent="";
@@ -276,6 +290,7 @@ $("yes").onclick=()=>rate(true);
 $("no").onclick=()=>rate(false);
 $("cont").onclick=()=>{if(running&&phase==="rev"){phase="idle";next()}};
 $("flip").onclick=flip;
+$("remic").onclick=()=>{if(!running)return;micBad=false;stopListen();listen();mark()};
 $("pause").oninput=e=>{$("pv").textContent=e.target.value+" s"};
 $("cat").onchange=()=>{bag=[];if(running){stop();start()}};
 $("reset").onclick=()=>{
