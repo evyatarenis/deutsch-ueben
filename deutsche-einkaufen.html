@@ -159,6 +159,8 @@ const kw=p=>p.split(" ").map(w=>"*"+w+"*").join(" ");
  .forEach(x=>add("Artikel","Sag mit Artikel: "+x.split(" ")[1],kw(x)+"."));
 [["Äpfel","der Apfel"],["Tomaten","die Tomate"],["Kartoffeln","die Kartoffel"],["Zwiebeln","die Zwiebel"],["Pilze","der Pilz"],["Karotten","die Karotte"],["Zitronen","die Zitrone"],["Bohnen","die Bohne"],["Eier","das Ei"],["Orangen","die Orange"]]
  .forEach(([pl,sg])=>add("Artikel","Sag den Singular mit Artikel: "+pl,kw(sg)+"."));
+[["das Kilo","die Kilos"],["der Liter","die Liter"],["die Flasche","die Flaschen"],["das Glas","die Gläser"],["die Dose","die Dosen"],["die Packung","die Packungen"],["die Kiste","die Kisten"]]
+ .forEach(([sg,pl])=>add("Artikel","Sag den Plural mit Artikel: "+sg.split(" ")[1],kw(pl)+"."));
 
 const $=id=>document.getElementById(id);
 const KEY="de-einkaufen-v1",synth=window.speechSynthesis;

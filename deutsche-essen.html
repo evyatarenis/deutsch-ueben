@@ -167,6 +167,11 @@ const acc=n=>n.replace(/^der /,"den ");
  .forEach(([a,b,art,c])=>add("Komposita","Verbinde: "+a+" + "+b+" (mit Artikel)",art+" "+c+".",[[art]],{cmp:nz(c)}));
 ["der Käse","das Öl","die Zwiebel","das Brot","die Kartoffel","der Paprika","der Reis","der Pilz","die Tomate","der Salat","das Fleisch","die Karotte","die Wurst","das Obst","das Gemüse"]
  .forEach(x=>add("Artikel","Sag mit Artikel: "+x.split(" ")[1],kw(x)+"."));
+[["essen","esse","das Ei"],["essen","esse","die Brezel"],["essen","esse","die Semmel"],["essen","esse","das Müsli"],["essen","esse","der Käse"],["holen","hole","der Teller"],["holen","hole","die Gabel"],["holen","hole","der Löffel"],["holen","hole","das Messer"],["holen","hole","die Serviette"],["holen","hole","das Glas"]]
+ .forEach(([inf,ich,nom])=>add("Akkusativ","Ich + "+inf+" + "+nom,"*Ich* *"+ich+"* "+kw(acc(nom))+"."));
+["der Kaffee","das Ei","die Semmel","die Suppe","der Kuchen","die Brezel","das Müsli","die Banane","die Flasche"].forEach(x=>add("Artikel","Sag mit Artikel: "+x.split(" ")[1],kw(x)+"."));
+[["der Kaffee","die Kaffees","Artikel"],["das Ei","die Eier","Artikel"],["die Semmel","die Semmeln","Artikel"],["die Suppe","die Suppen","Artikel"],["der Kuchen","die Kuchen","Artikel"],["die Brezel","die Brezeln","Artikel"],["das Müsli","die Müslis","Artikel"],["die Banane","die Bananen","Artikel"],["der Käse","die Käse","Artikel"],["die Flasche","die Flaschen","Artikel"],["das Öl","die Öle","Artikel"],["die Zwiebel","die Zwiebeln","Artikel"],["das Brot","die Brote","Artikel"],["die Kartoffel","die Kartoffeln","Artikel"],["der Pilz","die Pilze","Artikel"],["die Tomate","die Tomaten","Artikel"],["der Salat","die Salate","Artikel"],["die Karotte","die Karotten","Artikel"],["die Wurst","die Würste","Artikel"],["das Glas","die Gläser","Tisch"],["der Teller","die Teller","Tisch"],["die Gabel","die Gabeln","Tisch"],["der Löffel","die Löffel","Tisch"],["das Messer","die Messer","Tisch"],["die Serviette","die Servietten","Tisch"]]
+ .forEach(([sg,pl,cat])=>add(cat,"Sag den Plural mit Artikel: "+sg.split(" ")[1],kw(pl)+"."));
 
 const $=id=>document.getElementById(id);
 const KEY="de-essen-v1",synth=window.speechSynthesis;
